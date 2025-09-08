@@ -18,7 +18,7 @@ docker build -t $image_name:$image_version -f ./docker/Dockerfile .
 # 运行新容器
 docker run -d \
     -p $docker_port:80 \
-    -e "GZCTF_FLAG=flag{666666666666}" \
+    -e "GZCTF_FLAG=flag{test_flag}" \
     --name $docker_name \
     --restart always \
     $image_name:$image_version
