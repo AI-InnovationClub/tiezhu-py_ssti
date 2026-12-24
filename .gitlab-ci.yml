@@ -1,0 +1,25 @@
+stages:
+  - build
+
+variables:
+  BUILDKIT_PROGRESS: plain
+  DOCKER_BUILDKIT: "1"
+  DOCKER_HOST: tcp://docker:2376
+  DOCKER_TLS_CERTDIR: /certs
+  DOCKER_TLS_VERIFY: "1"
+  DOCKER_CERT_PATH: /certs/client
+
+build:
+  stage: build
+  image: docker:29-cli
+  services:
+    - name: docker:29-dind
+      alias: docker
+      variables:
+        HEALTHCHECK_TCP_PORT: "2376"
+  before_script:
+    - printf '%s\n' "$CI_REGISTRY_PASSWORD" | docker login --username "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - sh .ci/build-images.sh "$CI_REGISTRY_IMAGE"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
